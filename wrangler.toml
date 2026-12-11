@@ -1,6 +1,10 @@
 name = "valorant-store"
 main = "src/index.js"
 compatibility_date = "2025-11-01"
+workers_dev = true
+
+# 自訂網域（hans0805.me 需在同一個 Cloudflare 帳號）
+routes = [{ pattern = "val.hans0805.me", custom_domain = true }]
 
 # 前端靜態檔（public/），/api/* 交給 Worker
 [assets]
