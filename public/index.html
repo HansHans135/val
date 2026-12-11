@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>特戰英豪每日商店</title>
+<style>
+  :root {
+    --bg: #0f1419; --panel: #1a2129; --panel2: #222b35; --line: #2e3a46;
+    --text: #ece8e1; --muted: #8b97a3; --accent: #ff4655; --good: #3ddc97; --gold: #f5c542;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif; }
+  a { color: var(--accent); }
+  button { font: inherit; cursor: pointer; border: 0; border-radius: 6px; padding: 8px 14px; background: var(--panel2); color: var(--text); }
+  button:hover { filter: brightness(1.2); }
+  button:disabled { opacity: .5; cursor: default; filter: none; }
+  button.primary { background: var(--accent); color: #fff; font-weight: 600; }
+  input { font: inherit; width: 100%; padding: 10px 12px; border-radius: 6px; border: 1px solid var(--line); background: var(--bg); color: var(--text); }
+  input:focus { outline: 2px solid var(--accent); border-color: transparent; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 0 16px 48px; }
+  header { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 18px 0; border-bottom: 1px solid var(--line); }
+  header h1 { margin: 0; font-size: 20px; letter-spacing: .5px; }
+  header h1 span { color: var(--accent); }
+  .acct { margin-left: auto; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .pill { background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; font-size: 13px; }
+  .vp { color: var(--gold); font-weight: 600; }
+  nav { display: flex; gap: 4px; margin: 16px 0; border-bottom: 1px solid var(--line); overflow-x: auto; }
+  nav button { background: none; border-radius: 0; padding: 10px 16px; color: var(--muted); border-bottom: 2px solid transparent; white-space: nowrap; }
+  nav button.on { color: var(--text); border-bottom-color: var(--accent); }
+  nav .badge { background: var(--accent); color: #fff; border-radius: 999px; padding: 0 7px; font-size: 12px; margin-left: 4px; }
+  .bar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; color: var(--muted); }
+  .bar .cd { color: var(--text); font-variant-numeric: tabular-nums; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+  .card { position: relative; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; }
+  .card.wish { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold), 0 0 18px rgba(245,197,66,.25); }
+  .card .img { height: 130px; display: flex; align-items: center; justify-content: center; padding: 14px; background: radial-gradient(ellipse at center, var(--tc, #444) 0%, transparent 70%); }
+  .card .img img { max-width: 100%; max-height: 100%; object-fit: contain; filter: drop-shadow(0 6px 10px rgba(0,0,0,.5)); }
+  .card .body { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 2px; flex: 1; }
+  .card .zh { font-weight: 700; font-size: 16px; }
+  .card .en { color: var(--muted); font-size: 13px; }
+  .card .meta { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); margin-top: 4px; flex-wrap: wrap; }
+  .card .tier { display: inline-flex; align-items: center; gap: 4px; padding: 1px 8px; border-radius: 999px; background: color-mix(in srgb, var(--tc, #555) 30%, transparent); color: var(--text); }
+  .card .tier img { width: 14px; height: 14px; }
+  .card .foot { display: flex; align-items: center; justify-content: space-between; margin-top: auto; padding-top: 8px; }
+  .price { font-weight: 700; color: var(--gold); font-size: 17px; }
+  .price s { color: var(--muted); font-weight: 400; font-size: 13px; margin-left: 6px; }
+  .off { position: absolute; top: 10px; left: 10px; background: var(--good); color: #052; font-weight: 800; border-radius: 6px; padding: 2px 8px; font-size: 14px; }
+  .wishtag { position: absolute; top: 10px; right: 10px; background: var(--gold); color: #3a2a00; font-weight: 700; border-radius: 6px; padding: 2px 8px; font-size: 12px; }
+  .star { background: none; padding: 4px 6px; font-size: 18px; color: var(--muted); }
+  .star.on { color: var(--gold); }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 20px; }
+  .connect { max-width: 680px; margin: 32px auto; }
+  .connect h2 { margin-top: 0; }
+  .steps { padding-left: 20px; color: var(--muted); }
+  .steps li { margin: 8px 0; }
+  .steps b { color: var(--text); }
+  .row { display: flex; gap: 8px; margin-top: 12px; }
+  .row input { flex: 1; }
+  .note { font-size: 13px; color: var(--muted); margin-top: 12px; }
+  .msg { padding: 10px 14px; border-radius: 8px; margin: 12px 0; font-size: 14px; }
+  .msg.err { background: rgba(255,70,85,.15); border: 1px solid rgba(255,70,85,.5); }
+  .msg.info { background: rgba(61,220,151,.1); border: 1px solid rgba(61,220,151,.4); }
+  .empty { color: var(--muted); text-align: center; padding: 40px 0; }
+  .search { position: relative; margin-bottom: 18px; }
+  .results { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 8px; margin-bottom: 24px; }
+  .res { display: flex; align-items: center; gap: 10px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+  .res img { width: 90px; height: 40px; object-fit: contain; }
+  .res .t { flex: 1; min-width: 0; }
+  .res .t div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .res .t .s { color: var(--muted); font-size: 12px; }
+  h3 { margin: 22px 0 10px; font-size: 16px; }
+  .hday { margin-bottom: 22px; }
+  .hday h3 { display: flex; gap: 10px; align-items: baseline; }
+  .hday h3 small { color: var(--muted); font-weight: 400; }
+  .mini { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; }
+  .mini .card .img { height: 104px; padding: 30px 8px 6px; }
+  .mini .off, .mini .wishtag { top: 6px; font-size: 11px; padding: 1px 6px; }
+  .mini .off { left: 6px; } .mini .wishtag { right: 6px; }
+  .mini .card .zh { font-size: 14px; }
+  .mini .card .en, .mini .card .meta { font-size: 12px; }
+  .mini .card .price { font-size: 14px; }
+  .loading { color: var(--muted); }
+  .hidden { display: none !important; }
+  @media (max-width: 560px) { .grid { grid-template-columns: 1fr 1fr; } .card .img { height: 90px; } .card .zh { font-size: 14px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>特戰英豪 <span>每日商店</span></h1>
+    <div class="acct hidden" id="acct">
+      <span class="pill" id="acctName"></span>
+      <span class="pill" id="acctRegion"></span>
+      <span class="pill vp" id="acctVp"></span>
+      <button class="primary" id="btnSync">同步商店</button>
+      <button id="btnReconnect">重新連接</button>
+      <button id="btnLogout">登出</button>
+    </div>
+  </header>
+
+  <div id="flash"></div>
+
+  <!-- 連接 Riot 帳號 -->
+  <section id="connectView" class="connect panel hidden">
+    <h2>連接 Riot 帳號</h2>
+    <ol class="steps">
+      <li>按下 <b>「前往 Riot 登入」</b>，在 <b>Riot 官方登入頁</b> 輸入帳號密碼（密碼只會交給 Riot，不會經過這個網站）。</li>
+      <li>登入完成後瀏覽器會跳到 <b>http://localhost/redirect#access_token=…</b>，畫面會顯示「無法連上這個網站」，<b>這是正常的</b>。</li>
+      <li>複製該分頁 <b>網址列的完整網址</b>，貼到下方欄位並按「連接」。</li>
+    </ol>
+    <div class="row">
+      <button class="primary" id="btnLogin">前往 Riot 登入 ↗</button>
+    </div>
+    <div class="row">
+      <input id="urlInput" type="url" placeholder="貼上 http://localhost/redirect#access_token=… 完整網址" autocomplete="off" spellcheck="false">
+      <button class="primary" id="btnConnect">連接</button>
+    </div>
+    <div class="note">
+      網址內含的 token 約 1 小時後失效，失效後重新登入並貼上網址即可再次同步；願望清單與歷史紀錄會保留。<br>
+      若已在 Riot 登入過，按下按鈕會直接跳轉，不需再輸入密碼。
+    </div>
+  </section>
+
+  <!-- 主畫面 -->
+  <section id="mainView" class="hidden">
+    <nav>
+      <button data-tab="daily" class="on">每日商店</button>
+      <button data-tab="night">夜市</button>
+      <button data-tab="wish">願望清單 <span class="badge hidden" id="wishBadge"></span></button>
+      <button data-tab="history">歷史紀錄</button>
+    </nav>
+
+    <div id="tab-daily">
+      <div class="bar" id="dailyBar"></div>
+      <div class="grid" id="dailyGrid"></div>
+    </div>
+
+    <div id="tab-night" class="hidden">
+      <div class="bar" id="nightBar"></div>
+      <div class="grid" id="nightGrid"></div>
+    </div>
+
+    <div id="tab-wish" class="hidden">
+      <div class="search"><input id="wishSearch" type="search" placeholder="搜尋造型（中文 / 英文 / 武器名稱）"></div>
+      <div class="results" id="wishResults"></div>
+      <h3>我的願望清單</h3>
+      <div class="grid" id="wishGrid"></div>
+    </div>
+
+    <div id="tab-history" class="hidden">
+      <div id="historyList"></div>
+      <div style="text-align:center"><button id="btnMoreHistory" class="hidden">載入更多</button></div>
+    </div>
+  </section>
+</div>
+
+<script>
+const LOGIN_URL = "https://auth.riotgames.com/authorize?redirect_uri=http%3A%2F%2Flocalhost%2Fredirect&client_id=riot-client&response_type=token%20id_token&nonce=1&scope=openid%20link%20ban%20lol_region%20account";
+
+const S = {
+  me: null, skins: new Map(), tiers: new Map(), store: null,
+  wish: new Map(), history: [], historyDone: false, tab: "daily", today: null,
+};
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const fmt = (n) => (n == null ? "—" : Number(n).toLocaleString("zh-TW"));
+
+async function api(path, opts = {}) {
+  const init = { credentials: "same-origin", ...opts, headers: { ...(opts.headers || {}) } };
+  if (opts.body !== undefined) { init.headers["Content-Type"] = "application/json"; init.body = JSON.stringify(opts.body); }
+  const res = await fetch(path, init);
+  let data = null;
+  try { data = await res.json(); } catch {}
+  if (!res.ok) { const e = new Error(data?.error || `HTTP ${res.status}`); e.code = data?.code; e.status = res.status; throw e; }
+  return data;
+}
+
+function flash(text, kind = "err") {
+  $("flash").innerHTML = text ? `<div class="msg ${kind}">${esc(text)}</div>` : "";
+}
+
+/* ---------- 目錄 ---------- */
+async function loadCatalog() {
+  const d = await api("/api/catalog");
+  S.tiers = new Map(d.tiers.map((t) => [t.uuid, t]));
+  S.skins = new Map(d.skins.map((r) => [r[0], {
+    id: r[0], skin: r[1], zh: r[2], en: r[3], wzh: r[4], wen: r[5], tier: r[6], icon: r[7],
+    q: (r[2] + " " + r[3] + " " + r[4] + " " + r[5]).toLowerCase(),
+  }]));
+}
+const skinOf = (id) => S.skins.get(id) || { id, zh: "未知造型", en: id, wzh: "", wen: "", tier: null, icon: null, q: "" };
+function tierColor(t) { return t?.color ? "#" + t.color.slice(0, 6) : "#555"; }
+
+/* ---------- 卡片 ---------- */
+function card(item, { night = false, compact = false } = {}) {
+  const s = skinOf(item.id);
+  const t = S.tiers.get(s.tier);
+  const wished = S.wish.has(item.id);
+  const price = night
+    ? `<span class="price">${fmt(item.vp)} VP<s>${fmt(item.base)}</s></span>`
+    : `<span class="price">${fmt(item.vp)} VP</span>`;
+  return `<div class="card ${wished ? "wish" : ""}" style="--tc:${tierColor(t)}">
+    ${night && item.pct != null ? `<div class="off">-${esc(item.pct)}%</div>` : ""}
+    ${wished ? `<div class="wishtag">★ 願望清單</div>` : ""}
+    <div class="img">${s.icon ? `<img loading="lazy" src="${esc(s.icon)}" alt="${esc(s.zh)}">` : ""}</div>
+    <div class="body">
+      <div class="zh">${esc(s.zh)}</div>
+      <div class="en">${esc(s.en)}</div>
+      <div class="meta">
+        <span>${esc(s.wzh)}${s.wen && s.wen !== s.wzh ? " · " + esc(s.wen) : ""}</span>
+        ${t ? `<span class="tier">${t.icon ? `<img src="${esc(t.icon)}" alt="">` : ""}${esc(t.name_zh)} ${esc(t.name_en)}</span>` : ""}
+      </div>
+      <div class="foot">${price}
+        ${compact ? "" : `<button class="star ${wished ? "on" : ""}" data-wish="${esc(item.id)}" title="${wished ? "移出願望清單" : "加入願望清單"}">${wished ? "★" : "☆"}</button>`}
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ---------- 倒數 ---------- */
+function countdown(endsAt) {
+  let ms = endsAt - Date.now();
+  if (ms <= 0) return "已結束";
+  const s = Math.floor(ms / 1000);
+  const d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
+  const p = (n) => String(n).padStart(2, "0");
+  return (d ? `${d} 天 ` : "") + `${p(h)}:${p(m)}:${p(sec)}`;
+}
+setInterval(() => {
+  document.querySelectorAll("[data-ends]").forEach((el) => { el.textContent = countdown(Number(el.dataset.ends)); });
+}, 1000);
+
+/* ---------- 畫面 ---------- */
+function renderHeader() {
+  const a = S.me?.account;
+  $("acct").classList.toggle("hidden", !a);
+  if (!a) return;
+  $("acctName").textContent = a.gameName ? `${a.gameName}#${a.tagLine}` : "已連接";
+  $("acctRegion").textContent = (a.region || "").toUpperCase();
+  $("acctVp").textContent = a.vpBalance != null ? `${fmt(a.vpBalance)} VP` : "VP —";
+  $("btnSync").disabled = !a.tokenValid;
+  $("btnSync").title = a.tokenValid ? "" : "授權已過期，請重新連接";
+}
+
+function syncedText(st) {
+  return st?.syncedAt ? `上次同步：${new Date(st.syncedAt).toLocaleString("zh-TW")}` : "";
+}
+
+function renderDaily() {
+  const st = S.store;
+  if (!st) { $("dailyBar").innerHTML = ""; $("dailyGrid").innerHTML = `<div class="empty">尚未同步商店，請按「同步商店」。</div>`; return; }
+  const stale = st.date !== S.today;
+  $("dailyBar").innerHTML = stale
+    ? `<span>顯示的是 ${esc(st.date)} 的商店（今天尚未同步）</span><span>${syncedText(st)}</span>`
+    : `<span>商店更新倒數：<span class="cd" data-ends="${st.dailyEndsAt}">${countdown(st.dailyEndsAt)}</span></span><span>${syncedText(st)}</span>`;
+  $("dailyGrid").innerHTML = st.daily.map((x) => card(x)).join("") || `<div class="empty">今天的商店是空的</div>`;
+}
+
+function renderNight() {
+  const st = S.store;
+  const active = st?.night && st.nightEndsAt > Date.now();
+  if (!active) {
+    $("nightBar").innerHTML = st ? `<span>${syncedText(st)}</span>` : "";
+    $("nightGrid").innerHTML = `<div class="empty">目前沒有夜市 🌙<br><small>夜市開放期間同步商店後就會出現在這裡</small></div>`;
+    return;
+  }
+  $("nightBar").innerHTML = `<span>夜市結束倒數：<span class="cd" data-ends="${st.nightEndsAt}">${countdown(st.nightEndsAt)}</span></span><span>${syncedText(st)}</span>`;
+  $("nightGrid").innerHTML = st.night.map((x) => card(x, { night: true })).join("");
+}
+
+function currentOffers() {
+  const st = S.store;
+  if (!st || st.date !== S.today) return new Map();
+  const m = new Map();
+  st.daily.forEach((x) => m.set(x.id, { where: "今日商店", item: x }));
+  if (st.night && st.nightEndsAt > Date.now()) st.night.forEach((x) => {
+    const prev = m.get(x.id);
+    m.set(x.id, { where: prev ? "今日商店和夜市" : "夜市", item: x, night: true });
+  });
+  return m;
+}
+
+function renderWish() {
+  const offers = currentOffers();
+  const hits = [...S.wish.keys()].filter((id) => offers.has(id));
+  $("wishBadge").textContent = hits.length;
+  $("wishBadge").classList.toggle("hidden", !hits.length);
+
+  const items = [...S.wish.keys()];
+  if (!items.length) { $("wishGrid").innerHTML = `<div class="empty">願望清單是空的，用上方搜尋加入造型吧。</div>`; }
+  else {
+    items.sort((a, b) => (offers.has(b) ? 1 : 0) - (offers.has(a) ? 1 : 0));
+    $("wishGrid").innerHTML = items.map((id) => {
+      const o = offers.get(id);
+      const html = card(o ? o.item : { id, vp: null }, { night: !!o?.night });
+      return o ? html.replace('<div class="wishtag">★ 願望清單</div>', `<div class="wishtag">★ 出現在${o.where}！</div>`)
+               : html.replace('<div class="wishtag">★ 願望清單</div>', "").replace('<span class="price">— VP</span>', '<span class="price" style="color:var(--muted)">未上架</span>');
+    }).join("");
+  }
+  renderSearch();
+}
+
+function renderSearch() {
+  const q = $("wishSearch").value.trim().toLowerCase();
+  if (!q) { $("wishResults").innerHTML = ""; return; }
+  const words = q.split(/\s+/);
+  const found = [];
+  for (const s of S.skins.values()) {
+    if (words.every((w) => s.q.includes(w))) { found.push(s); if (found.length >= 60) break; }
+  }
+  $("wishResults").innerHTML = found.length ? found.map((s) => {
+    const on = S.wish.has(s.id);
+    const t = S.tiers.get(s.tier);
+    return `<div class="res">
+      ${s.icon ? `<img loading="lazy" src="${esc(s.icon)}" alt="">` : ""}
+      <div class="t"><div>${esc(s.zh)}</div><div class="s">${esc(s.en)} · ${esc(s.wzh)}${t ? " · " + esc(t.name_zh) : ""}</div></div>
+      <button class="${on ? "" : "primary"}" data-wish="${esc(s.id)}">${on ? "移除" : "加入"}</button>
+    </div>`;
+  }).join("") : `<div class="empty" style="grid-column:1/-1">找不到符合的造型</div>`;
+}
+
+function renderHistory() {
+  if (!S.history.length) { $("historyList").innerHTML = `<div class="empty">還沒有歷史紀錄，每次同步都會保存當天的商店。</div>`; }
+  else {
+    $("historyList").innerHTML = S.history.map((h) => {
+      const total = h.daily.reduce((a, x) => a + (x.vp || 0), 0);
+      return `<div class="hday">
+        <h3>${esc(h.date)} <small>每日商店 · 共 ${fmt(total)} VP</small></h3>
+        <div class="mini">${h.daily.map((x) => card(x, { compact: true })).join("")}</div>
+        ${h.night ? `<h3><small>夜市</small></h3><div class="mini">${h.night.map((x) => card(x, { night: true, compact: true })).join("")}</div>` : ""}
+      </div>`;
+    }).join("");
+  }
+  $("btnMoreHistory").classList.toggle("hidden", S.historyDone);
+}
+
+function renderAll() { renderHeader(); renderDaily(); renderNight(); renderWish(); if (S.tab === "history") renderHistory(); }
+
+function showTab(tab) {
+  S.tab = tab;
+  document.querySelectorAll("nav button").forEach((b) => b.classList.toggle("on", b.dataset.tab === tab));
+  ["daily", "night", "wish", "history"].forEach((t) => $("tab-" + t).classList.toggle("hidden", t !== tab));
+  if (tab === "history") loadHistory(true);
+}
+
+function showConnect(show) {
+  $("connectView").classList.toggle("hidden", !show);
+  $("mainView").classList.toggle("hidden", show && !S.me?.connected);
+}
+
+/* ---------- 資料 ---------- */
+async function loadHistory(reset) {
+  if (reset) { S.history = []; S.historyDone = false; }
+  const before = S.history.length ? S.history[S.history.length - 1].date : "";
+  const d = await api(`/api/history?limit=30${before ? "&before=" + before : ""}`);
+  S.history.push(...d.history);
+  if (d.history.length < 30) S.historyDone = true;
+  renderHistory();
+}
+
+async function loadWish() {
+  const d = await api("/api/wishlist");
+  S.wish = new Map(d.wishlist.map((w) => [w.id, w]));
+}
+
+async function toggleWish(id) {
+  try {
+    if (S.wish.has(id)) { await api(`/api/wishlist/${id}`, { method: "DELETE" }); S.wish.delete(id); }
+    else { await api("/api/wishlist", { method: "POST", body: { id } }); S.wish.set(id, { id, addedAt: Date.now() }); }
+    renderDaily(); renderNight(); renderWish(); if (S.tab === "history") renderHistory();
+  } catch (e) { flash(e.message); }
+}
+
+async function sync() {
+  const btn = $("btnSync");
+  btn.disabled = true; btn.textContent = "同步中…";
+  try {
+    const r = await api("/api/sync", { method: "POST", body: {} });
+    S.store = r.store;
+    S.me.account.vpBalance = r.vpBalance;
+    if (r.catalogRefreshed) await loadCatalog();
+    flash("");
+    renderAll();
+    if (S.tab === "history") loadHistory(true);
+  } catch (e) {
+    if (e.code === "token_expired") {
+      S.me.account.tokenValid = false;
+      flash("Riot 授權已過期，請重新登入並貼上網址。");
+      showConnect(true);
+    } else flash(e.message);
+  } finally {
+    btn.textContent = "同步商店"; renderHeader();
+  }
+}
+
+async function connect() {
+  const url = $("urlInput").value.trim();
+  if (!url) { flash("請先貼上登入後跳轉的網址"); return; }
+  const btn = $("btnConnect");
+  btn.disabled = true; btn.textContent = "連接中…";
+  try {
+    const r = await api("/api/connect", { method: "POST", body: { url } });
+    $("urlInput").value = "";
+    S.me = { connected: true, account: r.account, today: S.today };
+    if (r.store) S.store = r.store;
+    await Promise.all([loadCatalog(), loadWish()]);
+    if (!r.store) { const st = await api("/api/store"); S.store = st.store; }
+    flash(r.syncError ? `已連接，但同步商店失敗：${r.syncError}` : "已連接並同步今日商店 ✔", r.syncError ? "err" : "info");
+    showConnect(false); $("mainView").classList.remove("hidden");
+    renderAll();
+  } catch (e) {
+    flash(e.message);
+  } finally {
+    btn.disabled = false; btn.textContent = "連接";
+  }
+}
+
+async function init() {
+  try {
+    S.me = await api("/api/me");
+    S.today = S.me.today;
+    if (!S.me.connected) { showConnect(true); return; }
+    $("mainView").classList.remove("hidden");
+    const [, , st] = await Promise.all([loadCatalog(), loadWish(), api("/api/store")]);
+    S.store = st.store;
+    renderAll();
+    const a = S.me.account;
+    if (a.tokenValid && (!S.store || S.store.date !== S.today)) sync();
+    else if (!a.tokenValid && (!S.store || S.store.date !== S.today)) {
+      flash("今天的商店還沒同步，Riot 授權已過期，請重新連接帳號。");
+      showConnect(true);
+    }
+  } catch (e) { flash(e.message); }
+}
+
+/* ---------- 事件 ---------- */
+document.addEventListener("click", (ev) => {
+  const w = ev.target.closest("[data-wish]");
+  if (w) { toggleWish(w.dataset.wish); return; }
+  const t = ev.target.closest("nav button[data-tab]");
+  if (t) showTab(t.dataset.tab);
+});
+$("btnLogin").onclick = () => window.open(LOGIN_URL, "_blank", "noopener");
+$("btnConnect").onclick = connect;
+$("urlInput").addEventListener("keydown", (e) => { if (e.key === "Enter") connect(); });
+$("btnSync").onclick = sync;
+$("btnReconnect").onclick = () => { showConnect(true); $("connectView").scrollIntoView({ behavior: "smooth" }); };
+$("btnLogout").onclick = async () => {
+  if (!confirm("登出並清除這台裝置的連接？（歷史紀錄與願望清單會保留）")) return;
+  try { await api("/api/logout", { method: "POST", body: {} }); } catch {}
+  location.reload();
+};
+$("btnMoreHistory").onclick = () => loadHistory(false);
+let searchTimer;
+$("wishSearch").addEventListener("input", () => { clearTimeout(searchTimer); searchTimer = setTimeout(renderSearch, 120); });
+
+init();
+</script>
+</body>
+</html>
