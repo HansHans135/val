@@ -8,6 +8,7 @@ import {
   getVpBalance,
   parseStorefront,
 } from "./riot.js";
+import INDEX_HTML from "../public/index.html";
 import { ensureCatalog, refreshCatalog, catalogUpdatedAt, missingSkinIds } from "./catalog.js";
 
 const COOKIE = "vs_sid";
@@ -288,7 +289,15 @@ export default {
         return fail(`伺服器錯誤：${e.message}`, 500, "server_error");
       }
     }
-    return env.ASSETS ? env.ASSETS.fetch(req) : new Response("Not found", { status: 404 });
+    if (req.method !== "GET" && req.method !== "HEAD") return new Response("Method not allowed", { status: 405 });
+    return new Response(INDEX_HTML, {
+      headers: {
+        "Content-Type": "text/html; charset=utf-8",
+        "Cache-Control": "no-cache",
+        "X-Content-Type-Options": "nosniff",
+        "Referrer-Policy": "no-referrer",
+      },
+    });
   },
 
   async scheduled(event, env, ctx) {

@@ -6,17 +6,16 @@ workers_dev = true
 # 自訂網域（hans0805.me 需在同一個 Cloudflare 帳號）
 routes = [{ pattern = "val.hans0805.me", custom_domain = true }]
 
-# 前端靜態檔（public/），/api/* 交給 Worker
-[assets]
-directory = "./public"
-binding = "ASSETS"
-not_found_handling = "single-page-application"
-run_worker_first = ["/api/*"]
+# 前端頁面 public/index.html 以 Text 模組打包進 Worker
+[[rules]]
+type = "Text"
+globs = ["**/*.html"]
+fallthrough = true
 
 [[d1_databases]]
 binding = "DB"
 database_name = "valorant-store"
-database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+database_id = "fda54a78-b8c5-41c4-b107-9daab9c9091c"
 migrations_dir = "migrations"
 
 # 每天 UTC 00:07 更新造型目錄（商店 00:00 UTC 換新）
